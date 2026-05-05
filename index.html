@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Еженедельный отчёт</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .section {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .input-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        .calculated {
+            background: #f0f0f0;
+            color: #667eea;
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        .btn-add {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .btn-remove {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .client-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .success {
+            background: #10b981;
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Еженедельный отчёт</h1>
+            <div id="currentWeek"></div>
+        </div>
+
+        <form id="reportForm">
+            <!-- ФИНАНСЫ -->
+            <div class="section">
+                <h2>💰 Финансовые результаты</h2>
+                
+                <div class="input-row-3">
+                    <div class="form-group">
+                        <label>Количество оплат *</label>
+                        <input type="number" id="paymentsCount" required min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Сумма оплат ($) *</label>
+                        <input type="number" id="paymentsSum" required min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Средний чек ($)</label>
+                        <input type="text" id="avgCheck" class="calculated" readonly>
+                    </div>
+                </div>
+
+                <h3 style="margin: 20px 0 10px 0; color: #667eea;">План vs Факт:</h3>
+                <div class="input-row-3">
+                    <div class="form-group">
+                        <label>План ($)</label>
+                        <input type="number" id="planWeek" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Факт ($)</label>
+                        <input type="number" id="factWeek" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Выполнение (%)</label>
+                        <input type="text" id="planPercent" class="calculated" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- АКТИВНОСТЬ -->
+            <div class="section">
+                <h2>📈 Активность</h2>
+                
+                <div class="input-row-3">
+                    <div class="form-group">
+                        <label>Новых лидов *</label>
+                        <input type="number" id="newLeads" required min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Открытых диалогов *</label>
+                        <input type="number" id="openDialogs" required min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Конверсия (%)</label>
+                        <input type="text" id="conversion" class="calculated" readonly>
+                    </div>
+                </div>
+
+                <div class="input-row-3">
+                    <div class="form-group">
+                        <label>Всего в работе *</label>
+                        <input type="number" id="totalInWork" required min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Регистрации интенсив</label>
+                        <input type="number" id="intensive" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Регистрации Zoom</label>
+                        <input type="number" id="zoom" min="0" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПОТЕНЦИАЛ -->
+            <div class="section">
+                <h2>🔥 Потенциал</h2>
+                
+                <label>Клиенты готовые к оплате:</label>
+                <div id="clientsContainer">
+                    <div class="client-row">
+                        <input type="text" placeholder="Имя клиента / никнейм" class="client-name">
+                        <input type="date" class="client-date" placeholder="Дата коммита">
+                        <span></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-add" onclick="addClient()">+ Добавить клиента</button>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Ожидаемая сумма от потенциала ($)</label>
+                    <input type="number" id="expectedSum" min="0" step="0.01" value="0">
+                </div>
+            </div>
+
+            <!-- АНАЛИЗ -->
+            <div class="section">
+                <h2>🔍 Анализ недели</h2>
+                
+                <div class="form-group">
+                    <label>Что сработало на этой неделе? *</label>
+                    <textarea id="whatWorked" required placeholder="Опишите успешные действия, подходы, инструменты..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Проблемы</label>
+                    <textarea id="problems" placeholder="Трудности, препятствия, что мешало..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Планы на следующую неделю *</label>
+                    <textarea id="nextWeekPlans" required placeholder="Конкретные действия и цели..."></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">📤 Отправить отчёт</button>
+            <div class="success" id="success">✅ Отчёт успешно отправлен!</div>
+        </form>
+    </div>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwMMJr0ie58lHuRucI6-hTkhhUym44Shy2DsXz_kmBy1k7N-rIBICYlq5Wucibw8zqRPQ/exec';
+
+        // Установка текущей недели
+        const now = new Date();
+        const weekStart = new Date(now.setDate(now.getDate() - now.getDay() + 1));
+        const weekEnd = new Date(now.setDate(now.getDate() - now.getDay() + 7));
+        document.getElementById('currentWeek').textContent = 
+            weekStart.toLocaleDateString('ru-RU') + ' - ' + weekEnd.toLocaleDateString('ru-RU');
+
+        // Расчёты
+        function calculate() {
+            // Средний чек
+            const count = parseFloat(document.getElementById('paymentsCount').value) || 0;
+            const sum = parseFloat(document.getElementById('paymentsSum').value) || 0;
+            const avg = count > 0 ? sum / count : 0;
+            document.getElementById('avgCheck').value = '$' + avg.toFixed(2);
+
+            // План vs Факт
+            const plan = parseFloat(document.getElementById('planWeek').value) || 0;
+            const fact = parseFloat(document.getElementById('factWeek').value) || 0;
+            const percent = plan > 0 ? Math.round((fact / plan) * 100) : 0;
+            document.getElementById('planPercent').value = percent + '%';
+
+            // Конверсия
+            const newLeads = parseFloat(document.getElementById('newLeads').value) || 0;
+            const dialogs = parseFloat(document.getElementById('openDialogs').value) || 0;
+            const conv = newLeads > 0 ? Math.round((dialogs / newLeads) * 100) : 0;
+            document.getElementById('conversion').value = conv + '%';
+        }
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+
+        // Управление клиентами
+        function addClient() {
+            const container = document.getElementById('clientsContainer');
+            const row = document.createElement('div');
+            row.className = 'client-row';
+            row.innerHTML = `
+                <input type="text" placeholder="Имя клиента / никнейм" class="client-name">
+                <input type="date" class="client-date">
+                <button type="button" class="btn-remove" onclick="this.parentElement.remove()">×</button>
+            `;
+            container.appendChild(row);
+        }
+
+        // Отправка формы
+        document.getElementById('reportForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Собираем клиентов
+            const clients = [];
+            document.querySelectorAll('.client-row').forEach(row => {
+                const name = row.querySelector('.client-name').value;
+                const date = row.querySelector('.client-date').value;
+                if (name || date) {
+                    clients.push({ name: name || '', date: date || '' });
+                }
+            });
+
+            const data = {
+                timestamp: new Date().toISOString(),
+                weekStart: weekStart.toISOString(),
+                weekEnd: weekEnd.toISOString(),
+                paymentsCount: document.getElementById('paymentsCount').value,
+                paymentsSum: document.getElementById('paymentsSum').value,
+                avgCheck: document.getElementById('avgCheck').value,
+                planWeek: document.getElementById('planWeek').value,
+                factWeek: document.getElementById('factWeek').value,
+                planPercent: document.getElementById('planPercent').value,
+                newLeads: document.getElementById('newLeads').value,
+                openDialogs: document.getElementById('openDialogs').value,
+                conversion: document.getElementById('conversion').value,
+                totalInWork: document.getElementById('totalInWork').value,
+                intensive: document.getElementById('intensive').value,
+                zoom: document.getElementById('zoom').value,
+                clients: JSON.stringify(clients),
+                expectedSum: document.getElementById('expectedSum').value,
+                whatWorked: document.getElementById('whatWorked').value,
+                problems: document.getElementById('problems').value,
+                nextWeekPlans: document.getElementById('nextWeekPlans').value
+            };
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                document.getElementById('success').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('success').style.display = 'none';
+                }, 3000);
+            } catch (error) {
+                alert('Ошибка отправки');
+            }
+        });
+
+        calculate();
+    </script>
+</body>
+</html>
